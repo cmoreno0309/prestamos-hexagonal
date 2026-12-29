@@ -13,11 +13,13 @@ import org.springframework.web.server.ResponseStatusException;
 import com.cianel.prestamos.domain.model.Prestamo;
 import com.cianel.prestamos.domain.model.SolicitudPrestamo;
 import com.cianel.prestamos.domain.port.in.ConsultarPrestamoUseCase;
+import com.cianel.prestamos.domain.port.in.ListarPrestamosUseCase;
 import com.cianel.prestamos.domain.port.in.SolicitarPrestamoUseCase;
 import com.cianel.prestamos.infrastructure.adapter.in.web.dto.PrestamoResponse;
 import com.cianel.prestamos.infrastructure.adapter.in.web.dto.SolicitudRequest;
 
 import jakarta.validation.Valid;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 @RestController
@@ -26,10 +28,12 @@ public class PrestamoController {
 
     private final SolicitarPrestamoUseCase solicitarPrestamo;
     private final ConsultarPrestamoUseCase consultarPrestamo;
+    private final ListarPrestamosUseCase listarPrestamos;
 
-    public PrestamoController(SolicitarPrestamoUseCase solicitarPrestamo, ConsultarPrestamoUseCase consultarPrestamo) {
+    public PrestamoController(SolicitarPrestamoUseCase solicitarPrestamo, ConsultarPrestamoUseCase consultarPrestamo, ListarPrestamosUseCase listarPrestamos) {
         this.solicitarPrestamo = solicitarPrestamo;
         this.consultarPrestamo = consultarPrestamo;
+        this.listarPrestamos = listarPrestamos;
     }
 
     @PostMapping
@@ -55,5 +59,10 @@ public class PrestamoController {
                 .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.NOT_FOUND)));
     }
 
+    @GetMapping
+    public Flux<PrestamoResponse> listar() {
+        return listarPrestamos.listarTodos()
+                .map(this::aRespuesta);
+    }
 
 }

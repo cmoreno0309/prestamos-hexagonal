@@ -6,8 +6,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.cianel.prestamos.application.ConsultarPrestamoService;
+import com.cianel.prestamos.application.ListarPrestamosService;
 import com.cianel.prestamos.application.SolicitarPrestamoService;
 import com.cianel.prestamos.domain.port.in.ConsultarPrestamoUseCase;
+import com.cianel.prestamos.domain.port.in.ListarPrestamosUseCase;
 import com.cianel.prestamos.domain.port.in.SolicitarPrestamoUseCase;
 import com.cianel.prestamos.domain.port.out.PrestamoRepositoryPort;
 import com.cianel.prestamos.domain.rule.ReglaDeudasVencidas;
@@ -35,6 +37,11 @@ public class PrestamoConfig {
     @Bean
     ConsultarPrestamoUseCase consultarPrestamo(PrestamoRepositoryPort repositorio) {
         return new ConsultarPrestamoService(repositorio);
+    }
+
+    @Bean
+    ListarPrestamosUseCase listarPrestamos(PrestamoRepositoryPort repositorio) {
+        return new ListarPrestamosService(repositorio);
     }
 
 }
