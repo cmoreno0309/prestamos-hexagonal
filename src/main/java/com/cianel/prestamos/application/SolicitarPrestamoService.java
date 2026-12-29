@@ -22,7 +22,6 @@ public class SolicitarPrestamoService implements SolicitarPrestamoUseCase{
 
     @Override
     public Mono<Prestamo> solicitar(SolicitudPrestamo solicitud) {
-        // te toca: 3 pasos
         Prestamo prestamo = new Prestamo(UUID.randomUUID().toString(), evaluador.evaluar(solicitud));
         return repositorio.guardar(prestamo);
     }

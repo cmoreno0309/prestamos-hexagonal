@@ -17,6 +17,7 @@ import com.cianel.prestamos.domain.port.in.SolicitarPrestamoUseCase;
 import com.cianel.prestamos.infrastructure.adapter.in.web.dto.PrestamoResponse;
 import com.cianel.prestamos.infrastructure.adapter.in.web.dto.SolicitudRequest;
 
+import jakarta.validation.Valid;
 import reactor.core.publisher.Mono;
 
 @RestController
@@ -33,7 +34,7 @@ public class PrestamoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<PrestamoResponse> solicitar(@RequestBody SolicitudRequest request) {
+    public Mono<PrestamoResponse> solicitar(@Valid @RequestBody SolicitudRequest request) {
         var solicitud = new SolicitudPrestamo(request.dni(), request.sueldoMensual(),
                                               request.monto(), request.tieneDeudasVencidas());
 
