@@ -6,6 +6,8 @@ API reactiva que evalúa solicitudes de préstamo personal. Es un proyecto de pr
 
 - Java 17
 - Spring Boot con WebFlux
+- SQL Server 2022 con R2DBC
+- Docker Compose (base de datos local)
 - Jakarta Validation
 - JUnit 5, Mockito y StepVerifier
 - Maven
@@ -35,13 +37,35 @@ com.cianel.prestamos
 └── infrastructure
     ├── adapter
     │   ├── in/web    Controlador REST y DTO
-    │   └── out       Repositorio en memoria
+    │   └── out       Persistencia con R2DBC
     └── config        Creación de los beans
 ```
 
-Los casos de uso dependen de interfaces (puertos). Así, el repositorio en memoria se puede reemplazar por una base de datos sin cambiar las reglas ni los casos de uso.
+Los casos de uso dependen de interfaces (puertos). Así, se puede cambiar la persistencia sin tocar las reglas ni los casos de uso: el proyecto empezó guardando en memoria y pasó a SQL Server reemplazando solo el adaptador de salida.
 
 ## Cómo ejecutar
+
+Requisitos: Java 17, Maven y Docker.
+
+1. Crea un archivo `.env` en la raíz del proyecto (no se sube a Git). La contraseña necesita al menos 8 caracteres, con mayúsculas, minúsculas y números:
+
+```
+DB_PASSWORD=tu_contraseña
+```
+
+2. Levanta SQL Server y espera unos 30 segundos:
+
+```bash
+docker compose up -d
+```
+
+3. Crea la base de datos y la tabla (solo la primera vez; el comando es para Bash, por ejemplo Git Bash):
+
+```bash
+docker compose exec -T sqlserver bash -c 'exec /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$MSSQL_SA_PASSWORD" -C' < db/schema.sql
+```
+
+4. Ejecuta las pruebas y la API:
 
 ```bash
 mvn test              # pruebas
@@ -83,9 +107,9 @@ Los datos mal formados (DNI que no tenga 8 dígitos, montos menores o iguales a 
 
 ## Limitaciones y próximos pasos
 
-Los préstamos se guardan en memoria y se pierden al reiniciar. Pendiente:
+La aplicación usa el usuario `sa` solo para desarrollo local. Pendiente:
 
-- [ ] Base de datos SQL con R2DBC
-- [ ] Docker y Kubernetes
+- [x] Base de datos SQL con R2DBC
+- [ ] Docker (para la aplicación) y Kubernetes
 - [ ] Pipeline en Azure DevOps
 - [ ] Despliegue en Azure
