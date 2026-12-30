@@ -6,3 +6,8 @@ services:
       MSSQL_SA_PASSWORD: ${DB_PASSWORD}
     ports:
       - "1433:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+
+volumes:
+  sqldata:
