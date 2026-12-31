@@ -1,0 +1,18 @@
+trigger:
+  - main
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - task: Maven@4
+    displayName: Pruebas y empaquetado
+    inputs:
+      mavenPomFile: pom.xml
+      goals: package
+      javaHomeOption: JDKVersion
+      jdkVersionOption: '1.17'
+      publishJUnitResults: true
+
+  - script: docker build -t prestamos-api:$(Build.BuildId) .
+    displayName: Construir imagen Docker
